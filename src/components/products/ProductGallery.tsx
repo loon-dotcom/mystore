@@ -4,9 +4,10 @@ import { classNames } from '../../utils/formatters';
 interface ProductGalleryProps {
   images: string[];
   name: string;
+  statusLabel?: string;
 }
 
-export default function ProductGallery({ images, name }: ProductGalleryProps) {
+export default function ProductGallery({ images, name, statusLabel }: ProductGalleryProps) {
   const [current, setCurrent] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
@@ -35,7 +36,7 @@ export default function ProductGallery({ images, name }: ProductGalleryProps) {
   return (
     <>
       <div
-        className="relative w-full aspect-square bg-neutral-800 overflow-hidden cursor-pointer"
+        className="relative w-full aspect-square bg-neutral-800 overflow-hidden cursor-zoom-in"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         onClick={() => setLightboxOpen(true)}
@@ -46,6 +47,14 @@ export default function ProductGallery({ images, name }: ProductGalleryProps) {
           className="w-full h-full object-cover"
           loading="lazy"
         />
+
+        {/* Live batch status overlay */}
+        {statusLabel && (
+          <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-black/65 backdrop-blur-sm border border-neutral-700/40 px-2.5 py-1 rounded-full">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+            <span className="text-[11px] font-semibold text-neutral-200 whitespace-nowrap">{statusLabel}</span>
+          </div>
+        )}
 
         {images.length > 1 && (
           <>
@@ -68,8 +77,15 @@ export default function ProductGallery({ images, name }: ProductGalleryProps) {
           </>
         )}
 
-        <div className="absolute bottom-2 right-2 bg-black/50 px-2 py-0.5 rounded-full text-[11px] text-neutral-300">
+        <div className="absolute bottom-2 left-2 bg-black/50 px-2 py-0.5 rounded-full text-[11px] text-neutral-300">
           {current + 1} / {images.length}
+        </div>
+
+        {/* Tap to zoom affordance */}
+        <div className="absolute bottom-2 right-2 bg-black/40 p-1.5 rounded-full">
+          <svg className="w-3.5 h-3.5 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+          </svg>
         </div>
       </div>
 

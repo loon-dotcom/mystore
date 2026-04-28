@@ -31,15 +31,6 @@ const NAV_ITEMS = [
     ),
   },
   {
-    to: '/faq',
-    label: 'FAQ',
-    icon: (
-      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-    ),
-  },
-  {
     to: '/profile',
     label: 'Profile',
     icon: (
@@ -87,32 +78,23 @@ export default function BottomNav() {
             )}
           </NavLink>
         ))}
-
-        <a
-          href="https://t.me/Nishishei1"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-neutral-600 min-w-[52px]"
-        >
-          <span className="text-lg">💬</span>
-          <span className="text-[10px] font-medium">Chat</span>
-        </a>
       </div>
 
+      {/* Admin badge — low profile */}
       {isAdmin && (
-        <div className="absolute -top-10 right-4">
+        <div className="absolute -top-8 right-3">
           <NavLink
             to="/admin"
             className={({ isActive }) =>
               classNames(
-                'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors',
+                'flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold transition-colors opacity-50 hover:opacity-100',
                 isActive
-                  ? 'bg-white text-black'
-                  : 'bg-neutral-800 text-neutral-300 border border-neutral-700',
+                  ? 'bg-neutral-700 text-white opacity-100'
+                  : 'bg-neutral-900 text-neutral-500 border border-neutral-800',
               )
             }
           >
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 4a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
             </svg>
             Admin

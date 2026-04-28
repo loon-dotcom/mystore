@@ -7,26 +7,19 @@ import type { Product } from '../types';
 import { formatPrice } from '../utils/formatters';
 import ProductGallery from '../components/products/ProductGallery';
 import { ProductBadgeChip, StatusText } from '../components/ui/Badge';
-import Button from '../components/ui/Button';
 import { PageSkeleton } from '../components/ui/Skeleton';
 import Header from '../components/layout/Header';
 import PageContainer from '../components/layout/PageContainer';
 
 const SUPPORT_HANDLE = import.meta.env.VITE_SUPPORT_TELEGRAM_HANDLE || 'Nishishei1';
 
-const HOW_IT_WORKS = [
-  'Place your request or order.',
-  'We confirm availability and details on Telegram.',
-  'QC photos are sent before dispatch when available.',
-  'After confirmation, the parcel is shipped with tracking.',
-];
-
-const TRUST_STRIP = [
-  { label: 'QC on request' },
-  { label: 'Tracked shipping' },
-  { label: 'Telegram support' },
-  { label: 'Secure confirmation' },
-];
+function batchStatusLabel(status: string | null | undefined): string {
+  if (status === 'Ready to ship') return 'Dispatch line open';
+  if (status === 'Batch available') return 'Batch status: Active';
+  if (status === 'Stock limited') return 'Limited capacity';
+  if (status === 'Restock not guaranteed') return 'Batch status: Active';
+  return 'Batch status: Active';
+}
 
 export default function ProductDetail() {
   const { slug } = useParams<{ slug: string }>();
@@ -63,7 +56,7 @@ export default function ProductDetail() {
     enabled: !!product?.id,
   });
 
-  async function handleAskQuestion() {
+  async function handleAsk() {
     haptic('medium');
     if (!telegramId) {
       openTelegramLink(SUPPORT_HANDLE);
@@ -100,20 +93,32 @@ export default function ProductDetail() {
     product.options.length === 0 ||
     product.options.every((opt) => selectedOptions[opt.name]);
 
+  const hasBatchNotes =
+    (product.bullet_points?.length > 0) || (product.included_items?.length > 0);
+
   return (
     <div className="flex flex-col min-h-screen">
       <Header title={product.name} showBack />
-      <PageContainer>
-        {/* Gallery */}
-        <ProductGallery images={product.image_urls} name={product.name} />
 
-        <div className="px-4 pt-4 pb-6 space-y-5">
-          {/* Header info */}
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 flex-wrap">
-              {product.badge && <ProductBadgeChip badge={product.badge} />}
-              {product.status && <StatusText status={product.status} />}
-            </div>
+      <PageContainer>
+        {/* Gallery with live status overlay */}
+        <ProductGallery
+          images={product.image_urls}
+          name={product.name}
+          statusLabel={batchStatusLabel(product.status)}
+        />
+
+        {/* Main content — extra bottom padding clears the sticky CTA */}
+        <div className="px-4 pt-4 pb-52 space-y-5">
+
+          {/* Badge + status row */}
+          <div className="flex items-center gap-2 flex-wrap">
+            {product.badge && <ProductBadgeChip badge={product.badge} />}
+            {product.status && <StatusText status={product.status} />}
+          </div>
+
+          {/* Title + price */}
+          <div className="space-y-1.5">
             <h1 className="text-xl font-extrabold text-white leading-tight">{product.name}</h1>
             <div className="flex items-baseline gap-2">
               <span className="text-2xl font-extrabold text-white">
@@ -125,34 +130,28 @@ export default function ProductDetail() {
                 </span>
               )}
             </div>
+            {/* QC mention #1 — one short line */}
             <p className="text-xs text-neutral-600 leading-relaxed">
-              QC available before dispatch on request. Final confirmation happens via Telegram.
+              QC photos may be shared before dispatch when available.
             </p>
-            {product.short_description && (
-              <p className="text-sm text-neutral-400 leading-relaxed">{product.short_description}</p>
-            )}
           </div>
 
-          {/* Trust strip */}
+          {/* Short description */}
+          {product.short_description && (
+            <p className="text-sm text-neutral-400 leading-relaxed">{product.short_description}</p>
+          )}
+
+          {/* Trust chips — exactly 3, no duplicates */}
           <div className="flex gap-2 flex-wrap">
-            {TRUST_STRIP.map((t) => (
-              <span
-                key={t.label}
-                className="text-xs bg-neutral-800 text-neutral-400 border border-neutral-700 px-2.5 py-1 rounded-full font-semibold"
-              >
-                {t.label}
-              </span>
-            ))}
-            {product.qc_available && (
-              <span className="text-xs bg-purple-400/10 text-purple-300 border border-purple-400/20 px-2.5 py-1 rounded-full font-semibold">
-                QC Available
-              </span>
-            )}
-            {product.shipping_estimate && (
-              <span className="text-xs bg-neutral-800 text-neutral-300 border border-neutral-700 px-2.5 py-1 rounded-full font-semibold">
-                Ships: {product.shipping_estimate}
-              </span>
-            )}
+            <span className="text-xs bg-violet-400/10 text-violet-300 border border-violet-400/20 px-2.5 py-1 rounded-full font-semibold">
+              QC on request
+            </span>
+            <span className="text-xs bg-neutral-800 text-neutral-400 border border-neutral-700 px-2.5 py-1 rounded-full font-semibold">
+              Tracked shipping
+            </span>
+            <span className="text-xs bg-neutral-800 text-neutral-400 border border-neutral-700 px-2.5 py-1 rounded-full font-semibold">
+              Direct support
+            </span>
           </div>
 
           {/* Product options */}
@@ -184,7 +183,49 @@ export default function ProductDetail() {
             </div>
           )}
 
-          {/* Description */}
+          {/* Batch Notes */}
+          {hasBatchNotes && (
+            <div>
+              <p className="text-xs font-bold text-neutral-500 uppercase tracking-wide mb-2.5">Batch Notes</p>
+              <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 space-y-3">
+                {product.bullet_points?.length > 0 && (
+                  <ul className="space-y-1.5">
+                    {product.bullet_points.map((point, i) => (
+                      <li key={i} className="flex items-start gap-2 text-sm text-neutral-300">
+                        <span className="text-violet-400 mt-0.5 shrink-0">·</span>
+                        {point}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {product.included_items?.length > 0 && (
+                  <div>
+                    {product.bullet_points?.length > 0 && (
+                      <p className="text-xs font-semibold text-neutral-600 uppercase tracking-wide mb-1.5 pt-1">Included</p>
+                    )}
+                    <ul className="space-y-1.5">
+                      {product.included_items.map((item, i) => (
+                        <li key={i} className="flex items-start gap-2 text-sm text-neutral-400">
+                          <span className="text-neutral-600 mt-0.5 shrink-0">•</span>
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {product.image_urls?.length > 1 && (
+                  <button
+                    onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                    className="text-xs text-violet-400 font-semibold pt-1"
+                  >
+                    View reference QC images above
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Full description */}
           {product.description && (
             <div>
               <p className="text-xs font-bold text-neutral-500 uppercase tracking-wide mb-2">Details</p>
@@ -194,54 +235,29 @@ export default function ProductDetail() {
             </div>
           )}
 
-          {/* Bullet points */}
-          {product.bullet_points?.length > 0 && (
-            <div>
-              <p className="text-xs font-bold text-neutral-500 uppercase tracking-wide mb-2">What you get</p>
-              <ul className="space-y-1.5">
-                {product.bullet_points.map((point, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm text-neutral-300">
-                    <span className="text-emerald-400 mt-0.5 shrink-0">✓</span>
-                    {point}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {/* Included items */}
-          {product.included_items?.length > 0 && (
-            <div>
-              <p className="text-xs font-bold text-neutral-500 uppercase tracking-wide mb-2">Included</p>
-              <ul className="space-y-1.5">
-                {product.included_items.map((item, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm text-neutral-300">
-                    <span className="text-neutral-500 mt-0.5 shrink-0">•</span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {/* How it works */}
+          {/* How it works — compact, QC mention #2 */}
           <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4">
-            <p className="text-xs font-bold text-neutral-500 uppercase tracking-wide mb-3">How it works</p>
-            <div className="space-y-2">
-              {HOW_IT_WORKS.map((step, i) => (
-                <div key={i} className="flex gap-3 text-sm text-neutral-400">
-                  <span className="text-neutral-600 shrink-0 font-semibold">{i + 1}.</span>
+            <p className="text-xs font-bold text-neutral-500 uppercase tracking-wide mb-2.5">How it works</p>
+            <div className="space-y-1.5">
+              {[
+                'Place your request or order.',
+                'We confirm details on Telegram.',
+                'QC photos may be shared before dispatch when available.',
+                'Parcel ships with tracking after confirmation.',
+              ].map((step, i) => (
+                <div key={i} className="flex gap-2.5 text-sm text-neutral-400">
+                  <span className="text-neutral-600 shrink-0 font-semibold tabular-nums">{i + 1}.</span>
                   {step}
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Shipping */}
+          {/* Shipping estimate */}
           {product.shipping_estimate && (
-            <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4">
-              <p className="text-xs font-bold text-neutral-500 uppercase tracking-wide mb-1">Shipping estimate</p>
-              <p className="text-sm text-neutral-300">{product.shipping_estimate}</p>
+            <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-3.5 flex items-center gap-3">
+              <span className="text-xs text-neutral-500 font-bold uppercase tracking-wide shrink-0">Ships</span>
+              <span className="text-sm text-neutral-300">{product.shipping_estimate}</span>
             </div>
           )}
 
@@ -259,54 +275,39 @@ export default function ProductDetail() {
               </div>
             </div>
           )}
-
-          {/* Ask before ordering CTA */}
-          <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 text-center">
-            <p className="text-sm font-semibold text-white mb-1">Need help or want to confirm details first?</p>
-            <p className="text-xs text-neutral-500 mb-3">Chat with us before placing your order.</p>
-            <button
-              onClick={() => openTelegramLink(SUPPORT_HANDLE)}
-              className="w-full bg-neutral-800 border border-neutral-700 text-white text-sm font-semibold py-2.5 rounded-xl active:bg-neutral-700 transition-colors"
-            >
-              Open Telegram
-            </button>
-          </div>
-
-          {/* Actions */}
-          <div className="space-y-2 pt-2">
-            <Button
-              fullWidth
-              size="lg"
-              disabled={!allOptionsSelected}
-              onClick={() => {
-                haptic('medium');
-                navigate(`/order-flow/${product.id}`, { state: { selectedOptions } });
-              }}
-            >
-              {product.price === null ? 'Request quote' : 'Start Order'}
-            </Button>
-            {!allOptionsSelected && product.options.length > 0 && (
-              <p className="text-xs text-center text-neutral-500">Select all options to continue</p>
-            )}
-            <Button
-              fullWidth
-              variant="secondary"
-              onClick={handleAskQuestion}
-            >
-              Ask a Question
-            </Button>
-            {product.qc_available && (
-              <Button
-                fullWidth
-                variant="ghost"
-                onClick={() => openTelegramLink(SUPPORT_HANDLE)}
-              >
-                Request QC photos
-              </Button>
-            )}
-          </div>
         </div>
       </PageContainer>
+
+      {/* Sticky bottom CTA — sits above bottom nav */}
+      <div
+        className="fixed left-0 right-0 z-30 px-4 py-3 bg-neutral-950/95 border-t border-neutral-800/60 backdrop-blur-sm"
+        style={{ bottom: 'calc(env(safe-area-inset-bottom) + 64px)' }}
+      >
+        <p className="text-[10px] font-semibold text-neutral-600 uppercase tracking-wider mb-2 text-center">
+          Daily intake: limited capacity today
+        </p>
+        <div className="flex gap-2.5">
+          <button
+            disabled={!allOptionsSelected}
+            onClick={() => {
+              haptic('medium');
+              navigate(`/order-flow/${product.id}`, { state: { selectedOptions } });
+            }}
+            className="flex-1 bg-white text-black text-sm font-bold py-3 rounded-xl active:bg-neutral-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          >
+            {product.price === null ? 'Request quote' : 'Start Order'}
+          </button>
+          <button
+            onClick={handleAsk}
+            className="w-24 bg-neutral-800 border border-neutral-700 text-white text-sm font-semibold py-3 rounded-xl active:bg-neutral-700 transition-colors"
+          >
+            Ask
+          </button>
+        </div>
+        {!allOptionsSelected && product.options.length > 0 && (
+          <p className="text-[10px] text-center text-neutral-600 mt-1.5">Select all options to continue</p>
+        )}
+      </div>
     </div>
   );
 }
