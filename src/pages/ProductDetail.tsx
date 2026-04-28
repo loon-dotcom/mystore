@@ -12,11 +12,26 @@ import { PageSkeleton } from '../components/ui/Skeleton';
 import Header from '../components/layout/Header';
 import PageContainer from '../components/layout/PageContainer';
 
+const SUPPORT_HANDLE = import.meta.env.VITE_SUPPORT_TELEGRAM_HANDLE || 'Nishishei1';
+
+const HOW_IT_WORKS = [
+  'Place your request or order.',
+  'We confirm availability and details on Telegram.',
+  'QC photos are sent before dispatch when available.',
+  'After confirmation, the parcel is shipped with tracking.',
+];
+
+const TRUST_STRIP = [
+  { label: 'QC on request' },
+  { label: 'Tracked shipping' },
+  { label: 'Telegram support' },
+  { label: 'Secure confirmation' },
+];
+
 export default function ProductDetail() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const telegramId = getTelegramId();
-  const support = import.meta.env.VITE_SUPPORT_TELEGRAM_HANDLE;
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
 
   const { data: product, isLoading, error } = useQuery({
@@ -51,7 +66,7 @@ export default function ProductDetail() {
   async function handleAskQuestion() {
     haptic('medium');
     if (!telegramId) {
-      openTelegramLink(support);
+      openTelegramLink(SUPPORT_HANDLE);
       return;
     }
     await db.sourcing().insert({
@@ -61,7 +76,7 @@ export default function ProductDetail() {
       country: '',
       currency: 'USD',
     });
-    openTelegramLink(support);
+    openTelegramLink(SUPPORT_HANDLE);
   }
 
   if (isLoading) return <PageSkeleton />;
@@ -101,7 +116,6 @@ export default function ProductDetail() {
             </div>
             <h1 className="text-xl font-extrabold text-white leading-tight">{product.name}</h1>
             <div className="flex items-baseline gap-2">
-
               <span className="text-2xl font-extrabold text-white">
                 {formatPrice(product.price, product.currency)}
               </span>
@@ -111,13 +125,24 @@ export default function ProductDetail() {
                 </span>
               )}
             </div>
+            <p className="text-xs text-neutral-600 leading-relaxed">
+              QC available before dispatch on request. Final confirmation happens via Telegram.
+            </p>
             {product.short_description && (
               <p className="text-sm text-neutral-400 leading-relaxed">{product.short_description}</p>
             )}
           </div>
 
-          {/* Trust signals */}
+          {/* Trust strip */}
           <div className="flex gap-2 flex-wrap">
+            {TRUST_STRIP.map((t) => (
+              <span
+                key={t.label}
+                className="text-xs bg-neutral-800 text-neutral-400 border border-neutral-700 px-2.5 py-1 rounded-full font-semibold"
+              >
+                {t.label}
+              </span>
+            ))}
             {product.qc_available && (
               <span className="text-xs bg-purple-400/10 text-purple-300 border border-purple-400/20 px-2.5 py-1 rounded-full font-semibold">
                 QC Available
@@ -128,9 +153,6 @@ export default function ProductDetail() {
                 Ships: {product.shipping_estimate}
               </span>
             )}
-            <span className="text-xs bg-neutral-800 text-neutral-300 border border-neutral-700 px-2.5 py-1 rounded-full font-semibold">
-              Tracked Shipping
-            </span>
           </div>
 
           {/* Product options */}
@@ -202,6 +224,19 @@ export default function ProductDetail() {
             </div>
           )}
 
+          {/* How it works */}
+          <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4">
+            <p className="text-xs font-bold text-neutral-500 uppercase tracking-wide mb-3">How it works</p>
+            <div className="space-y-2">
+              {HOW_IT_WORKS.map((step, i) => (
+                <div key={i} className="flex gap-3 text-sm text-neutral-400">
+                  <span className="text-neutral-600 shrink-0 font-semibold">{i + 1}.</span>
+                  {step}
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* Shipping */}
           {product.shipping_estimate && (
             <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4">
@@ -225,6 +260,18 @@ export default function ProductDetail() {
             </div>
           )}
 
+          {/* Ask before ordering CTA */}
+          <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 text-center">
+            <p className="text-sm font-semibold text-white mb-1">Need help or want to confirm details first?</p>
+            <p className="text-xs text-neutral-500 mb-3">Chat with us before placing your order.</p>
+            <button
+              onClick={() => openTelegramLink(SUPPORT_HANDLE)}
+              className="w-full bg-neutral-800 border border-neutral-700 text-white text-sm font-semibold py-2.5 rounded-xl active:bg-neutral-700 transition-colors"
+            >
+              Open Telegram
+            </button>
+          </div>
+
           {/* Actions */}
           <div className="space-y-2 pt-2">
             <Button
@@ -236,7 +283,7 @@ export default function ProductDetail() {
                 navigate(`/order-flow/${product.id}`, { state: { selectedOptions } });
               }}
             >
-              {product.price === null ? 'Request quote' : 'Order now'}
+              {product.price === null ? 'Request quote' : 'Start Order'}
             </Button>
             {!allOptionsSelected && product.options.length > 0 && (
               <p className="text-xs text-center text-neutral-500">Select all options to continue</p>
@@ -246,13 +293,13 @@ export default function ProductDetail() {
               variant="secondary"
               onClick={handleAskQuestion}
             >
-              Ask a question
+              Ask a Question
             </Button>
             {product.qc_available && (
               <Button
                 fullWidth
                 variant="ghost"
-                onClick={() => openTelegramLink(support)}
+                onClick={() => openTelegramLink(SUPPORT_HANDLE)}
               >
                 Request QC photos
               </Button>

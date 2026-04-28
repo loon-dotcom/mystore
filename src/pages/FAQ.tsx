@@ -12,57 +12,92 @@ const FALLBACK_FAQ: Omit<FaqItem, 'id' | 'created_at' | 'updated_at'>[] = [
   {
     category: 'Ordering',
     question: 'How does ordering work?',
-    answer: 'Browse the catalog, select a product, and click Order. Fill in your details, choose a payment method, and confirm. You will receive an order ID and payment instructions directly in the app.',
+    answer: 'Choose a drop or submit a sourcing request. We confirm the details through Telegram before dispatch.',
     sort_order: 1,
     is_visible: true,
   },
   {
     category: 'Ordering',
-    question: 'What payment methods are accepted?',
-    answer: 'We accept USDT (TRC20 and ERC20), TON, Wise transfers, bank transfers, and Revolut where available. Payment is confirmed manually after you upload a screenshot.',
+    question: 'Can I ask before ordering?',
+    answer: 'Yes. Telegram support is available for questions before placing an order. Use the chat button or open a conversation directly.',
     sort_order: 2,
     is_visible: true,
   },
   {
-    category: 'Quality',
-    question: 'Can I see QC photos before paying?',
-    answer: 'Yes. For in-stock items, QC photos are available on request before payment. For sourced items, we send photos once the item is sourced and inspected.',
+    category: 'Payment',
+    question: 'What payment methods are accepted?',
+    answer: 'We accept USDT (TRC20 and ERC20), TON, Wise transfers, bank transfers, and Revolut where available. Payment is confirmed manually after you upload a screenshot.',
     sort_order: 3,
+    is_visible: true,
+  },
+  {
+    category: 'Payment',
+    question: 'How do I confirm my payment?',
+    answer: 'Once you have sent payment, upload a screenshot inside the order page. We verify manually and update your order status through Telegram.',
+    sort_order: 4,
+    is_visible: true,
+  },
+  {
+    category: 'QC',
+    question: 'Can I see QC photos before dispatch?',
+    answer: 'QC photos can be provided before dispatch when available. This helps confirm details before shipping. Request them through Telegram or use the button on the product page.',
+    sort_order: 5,
+    is_visible: true,
+  },
+  {
+    category: 'QC',
+    question: 'Is QC always guaranteed?',
+    answer: 'QC photos are available on request for most items. Availability depends on batch and processing workload. We will always let you know if photos cannot be provided before dispatch.',
+    sort_order: 6,
+    is_visible: true,
+  },
+  {
+    category: 'Shipping',
+    question: 'Do you provide tracking?',
+    answer: 'Yes. Tracking is added once the parcel is dispatched and sent to you via Telegram.',
+    sort_order: 7,
     is_visible: true,
   },
   {
     category: 'Shipping',
     question: 'How long does delivery take?',
     answer: 'Delivery times vary by country. Estimated times are shown on each product page. Most orders ship within 5 to 10 business days after payment confirmation.',
-    sort_order: 4,
+    sort_order: 8,
     is_visible: true,
   },
   {
     category: 'Shipping',
-    question: 'Do you provide tracking?',
-    answer: 'Yes. All orders include a tracking number sent to you via Telegram once the item ships.',
-    sort_order: 5,
-    is_visible: true,
-  },
-  {
-    category: 'Customs',
     question: 'Who is responsible for customs and import fees?',
     answer: 'The buyer is responsible for any customs duties, import taxes, or local fees at destination. We ship discreetly where possible, but we cannot guarantee customs clearance.',
-    sort_order: 6,
+    sort_order: 9,
     is_visible: true,
   },
   {
     category: 'Sourcing',
-    question: 'Can you source a specific item I do not see listed?',
-    answer: 'Yes. Use the Request tab to submit a sourcing request with a reference, photo, or budget. We will review and send a quote via Telegram within 24 to 48 hours.',
-    sort_order: 7,
+    question: 'Can I request a specific item?',
+    answer: 'Yes. Send a reference, photo, or budget through the sourcing page. We check availability and reply through Telegram.',
+    sort_order: 10,
     is_visible: true,
   },
   {
-    category: 'Issues',
+    category: 'Sourcing',
+    question: 'What happens if an item is not available?',
+    answer: 'We will tell you directly and can suggest alternatives if suitable. There is no charge for sourcing requests that do not convert.',
+    sort_order: 11,
+    is_visible: true,
+  },
+  {
+    category: 'Support',
+    question: 'How do I reach support?',
+    answer: 'Use the chat button inside the app to open a Telegram conversation. We reply through Telegram, usually within a few hours.',
+    sort_order: 12,
+    is_visible: true,
+  },
+  {
+    category: 'Support',
     question: 'What if my order has an issue?',
-    answer: 'Contact support directly on Telegram with your order number, photos, and a description of the issue. We handle each case individually.',
-    sort_order: 8,
+    answer: 'Contact support on Telegram with your order number, photos, and a description. We handle each case individually.',
+    sort_order: 13,
     is_visible: true,
   },
 ];
@@ -154,10 +189,10 @@ export default function FAQ() {
             <p className="text-sm font-bold text-white mb-1">Still have a question?</p>
             <p className="text-xs text-neutral-500 mb-4">We reply on Telegram, usually within a few hours.</p>
             <button
-              onClick={() => openTelegramLink(support)}
+              onClick={() => openTelegramLink(support || 'Nishishei1')}
               className="bg-white text-black text-sm font-bold px-6 py-2.5 rounded-xl active:bg-neutral-200 transition-colors"
             >
-              Contact support
+              Chat on Telegram
             </button>
           </div>
         </div>

@@ -9,10 +9,20 @@ interface ProductCardProps {
   onOrder?: (product: Product) => void;
 }
 
+function statusPillLabel(status: string | null | undefined): string | null {
+  if (!status) return null;
+  if (status === 'Ready to ship') return 'Available today';
+  if (status === 'Batch available') return 'Batch available';
+  if (status === 'Stock limited') return 'Limited intake';
+  if (status === 'Quote required') return 'Quote required';
+  return null;
+}
+
 export default function ProductCard({ product, onOrder }: ProductCardProps) {
   const navigate = useNavigate();
 
   const mainImage = product.image_urls?.[0];
+  const pill = statusPillLabel(product.status);
 
   function handleOpen() {
     haptic('light');
@@ -52,6 +62,14 @@ export default function ProductCard({ product, onOrder }: ProductCardProps) {
             </svg>
           </div>
         )}
+
+        {/* Status pill */}
+        {pill && (
+          <div className="absolute bottom-2 left-2 bg-black/70 backdrop-blur-sm px-2 py-0.5 rounded-full text-[10px] text-neutral-200 font-semibold border border-neutral-700/30">
+            {pill}
+          </div>
+        )}
+
         {product.qc_available && (
           <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded-full text-[10px] text-purple-300 font-semibold border border-purple-500/20">
             QC
@@ -85,6 +103,21 @@ export default function ProductCard({ product, onOrder }: ProductCardProps) {
         {product.status && (
           <StatusText status={product.status} />
         )}
+
+        {/* Trust chips */}
+        <div className="flex flex-wrap gap-1 pt-0.5">
+          {product.qc_available && (
+            <span className="text-[10px] bg-purple-400/10 text-purple-400 border border-purple-400/20 px-1.5 py-0.5 rounded-full font-semibold">
+              QC
+            </span>
+          )}
+          <span className="text-[10px] bg-neutral-800 text-neutral-500 border border-neutral-700 px-1.5 py-0.5 rounded-full font-semibold">
+            Tracked
+          </span>
+          <span className="text-[10px] bg-neutral-800 text-neutral-500 border border-neutral-700 px-1.5 py-0.5 rounded-full font-semibold">
+            TG Support
+          </span>
+        </div>
 
         <div className="pt-1 flex gap-2">
           <button

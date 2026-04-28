@@ -3,8 +3,10 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { db, supabase, STORAGE_BUCKETS } from '../lib/supabase';
-import { getTelegramId, getTelegramUser, haptic } from '../lib/telegram';
+import { getTelegramId, getTelegramUser, haptic, openTelegramLink } from '../lib/telegram';
 import type { Product, PaymentMethod } from '../types';
+
+const SUPPORT_HANDLE = import.meta.env.VITE_SUPPORT_TELEGRAM_HANDLE || 'Nishishei1';
 import { formatPrice, generateOrderNumber } from '../utils/formatters';
 import { compressImage, validateImageFile } from '../utils/imageUtils';
 import { useToast } from '../hooks/useToast';
@@ -325,12 +327,29 @@ export default function OrderFlow() {
 
               <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 space-y-1.5">
                 <p className="text-xs font-bold text-neutral-500 uppercase tracking-wide">What happens next</p>
-                {['Your order is created and assigned a unique ID.', 'You will receive payment instructions for the selected method.', 'Upload your payment screenshot once sent.', 'We confirm and begin processing your order.'].map((step, i) => (
+                {[
+                  'Your order is created and assigned a unique ID.',
+                  'We confirm the details and payment method.',
+                  'QC photos are sent before dispatch when available.',
+                  'You upload payment confirmation if required.',
+                  'We dispatch and add tracking.',
+                ].map((s, i) => (
                   <div key={i} className="flex gap-2 text-sm text-neutral-400">
                     <span className="text-neutral-600 shrink-0">{i + 1}.</span>
-                    {step}
+                    {s}
                   </div>
                 ))}
+              </div>
+
+              {/* Telegram support CTA on confirm step */}
+              <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 text-center">
+                <p className="text-sm text-neutral-400 mb-3">Need help before confirming?</p>
+                <button
+                  onClick={() => openTelegramLink(SUPPORT_HANDLE)}
+                  className="text-sm font-semibold text-white underline underline-offset-2"
+                >
+                  Chat with us on Telegram
+                </button>
               </div>
 
               <Button fullWidth size="lg" onClick={confirmOrder}>
@@ -348,8 +367,11 @@ export default function OrderFlow() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
-                <h2 className="text-xl font-bold text-white">Order placed</h2>
+                <h2 className="text-xl font-bold text-white">Order received</h2>
                 <p className="text-neutral-500 text-sm mt-1 font-mono">{orderNumber}</p>
+                <p className="text-xs text-neutral-600 mt-2">
+                  We will continue through Telegram if confirmation is needed.
+                </p>
               </div>
 
               {/* Payment instructions */}

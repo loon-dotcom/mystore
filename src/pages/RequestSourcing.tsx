@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { db, supabase, STORAGE_BUCKETS } from '../lib/supabase';
-import { getTelegramId, getTelegramUser } from '../lib/telegram';
+import { getTelegramId, getTelegramUser, openTelegramLink } from '../lib/telegram';
+
+const SUPPORT_HANDLE = import.meta.env.VITE_SUPPORT_TELEGRAM_HANDLE || 'Nishishei1';
 import { compressImage, validateImageFile } from '../utils/imageUtils';
 import { useToast } from '../hooks/useToast';
 import Header from '../components/layout/Header';
@@ -127,9 +129,18 @@ export default function RequestSourcing() {
               </svg>
             </div>
             <h2 className="text-xl font-bold text-white mb-2">Request received</h2>
-            <p className="text-sm text-neutral-400 leading-relaxed">
-              We will review availability and send you a quote through Telegram.
+            <p className="text-sm text-neutral-400 leading-relaxed mb-6">
+              We will review availability and reply through Telegram.
             </p>
+            <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4">
+              <p className="text-xs text-neutral-500 mb-3">Want to send extra photos or details?</p>
+              <button
+                onClick={() => openTelegramLink(SUPPORT_HANDLE)}
+                className="w-full bg-white text-black text-sm font-bold py-2.5 rounded-xl active:bg-neutral-200 transition-colors"
+              >
+                Chat on Telegram
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -141,8 +152,14 @@ export default function RequestSourcing() {
       <Header title="Request Sourcing" showBack />
       <PageContainer>
         <form onSubmit={handleSubmit(onSubmit)} className="px-4 py-4 space-y-4">
-          <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 text-sm text-neutral-400 leading-relaxed">
-            Looking for a specific item? Send us a reference, photo, and budget. We will source it and send a quote on Telegram.
+          <div>
+            <h2 className="text-lg font-bold text-white mb-1">Request Sourcing</h2>
+            <p className="text-sm text-neutral-400 leading-relaxed">
+              Send a reference, photo, or budget. We check availability and reply through Telegram.
+            </p>
+          </div>
+          <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 text-xs text-neutral-500 leading-relaxed">
+            More detail helps us check faster. Include size, color, or any specifics.
           </div>
 
           <Input
