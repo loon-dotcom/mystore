@@ -15,7 +15,7 @@ export default function Profile() {
   const user = getTelegramUser();
   const telegramId = getTelegramId();
   const { isAdmin } = useAdmin();
-  const support = import.meta.env.VITE_SUPPORT_TELEGRAM_HANDLE;
+  const support = import.meta.env.VITE_SUPPORT_TELEGRAM_HANDLE || 'Nishishei1';
 
   const { data: orders, isLoading } = useQuery({
     queryKey: ['orders', telegramId],

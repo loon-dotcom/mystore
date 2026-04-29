@@ -28,7 +28,7 @@ export default function OrderDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const telegramId = getTelegramId();
-  const support = import.meta.env.VITE_SUPPORT_TELEGRAM_HANDLE;
+  const support = import.meta.env.VITE_SUPPORT_TELEGRAM_HANDLE || 'Nishishei1';
 
   const { data: order, isLoading, error } = useQuery({
     queryKey: ['order', id],

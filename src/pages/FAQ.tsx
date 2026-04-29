@@ -139,7 +139,7 @@ function FaqAccordion({ item }: { item: { question: string; answer: string } }) 
 }
 
 export default function FAQ() {
-  const support = import.meta.env.VITE_SUPPORT_TELEGRAM_HANDLE;
+  const support = import.meta.env.VITE_SUPPORT_TELEGRAM_HANDLE || 'Nishishei1';
 
   const { data: faqData, isLoading } = useQuery({
     queryKey: ['faq'],
