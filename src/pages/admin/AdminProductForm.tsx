@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { db, supabase, STORAGE_BUCKETS } from '../../lib/supabase';
@@ -12,6 +12,7 @@ import { Input, Textarea } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import Header from '../../components/layout/Header';
 import PageContainer from '../../components/layout/PageContainer';
+import SortableImageGrid from '../../components/admin/SortableImageGrid';
 
 const BADGE_OPTIONS = [
   { value: '', label: 'None' },
@@ -113,33 +114,33 @@ export default function AdminProductForm() {
     });
   }
 
-  async function uploadImage(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const err = validateImageFile(file);
-    if (err) { toast.error(err); return; }
-
+  async function uploadImages(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    if (!files.length) return;
     setImageUploading(true);
-    try {
-      const blob = file.size > 500 * 1024 ? await compressImage(file) : file;
-      const path = `products/${Date.now()}-${Math.random().toString(36).slice(2)}.jpg`;
-      const { error } = await supabase.storage.from(STORAGE_BUCKETS.products).upload(path, blob, {
-        contentType: 'image/jpeg', upsert: true,
-      });
-      if (error) throw error;
-      const { data: urlData } = supabase.storage.from(STORAGE_BUCKETS.products).getPublicUrl(path);
-      set('image_urls', [...form.image_urls, urlData.publicUrl]);
-      toast.success('Image uploaded');
-    } catch {
-      toast.error('Upload failed');
-    } finally {
-      setImageUploading(false);
-      e.target.value = '';
+    const added: string[] = [];
+    for (const file of files) {
+      const err = validateImageFile(file);
+      if (err) { toast.error(`${file.name}: ${err}`); continue; }
+      try {
+        const blob = file.size > 500 * 1024 ? await compressImage(file) : file;
+        const path = `products/${Date.now()}-${Math.random().toString(36).slice(2)}.jpg`;
+        const { error } = await supabase.storage.from(STORAGE_BUCKETS.products).upload(path, blob, {
+          contentType: 'image/jpeg', upsert: true,
+        });
+        if (error) throw error;
+        const { data: urlData } = supabase.storage.from(STORAGE_BUCKETS.products).getPublicUrl(path);
+        added.push(urlData.publicUrl);
+      } catch {
+        toast.error(`Failed: ${file.name}`);
+      }
     }
-  }
-
-  function removeImage(url: string) {
-    set('image_urls', form.image_urls.filter((u) => u !== url));
+    if (added.length) {
+      set('image_urls', [...form.image_urls, ...added]);
+      toast.success(`${added.length} image${added.length > 1 ? 's' : ''} uploaded`);
+    }
+    setImageUploading(false);
+    e.target.value = '';
   }
 
   function addBullet() {
@@ -268,36 +269,33 @@ export default function AdminProductForm() {
 
           {/* Images */}
           <Section title="Images">
-            <div className="grid grid-cols-3 gap-2 mb-2">
-              {form.image_urls.map((url, i) => (
-                <div key={url} className="relative aspect-square rounded-xl overflow-hidden bg-neutral-800">
-                  <img src={url} alt="" className="w-full h-full object-cover" />
-                  <button
-                    onClick={() => removeImage(url)}
-                    className="absolute top-1 right-1 w-5 h-5 bg-black/70 rounded-full text-white flex items-center justify-center text-xs"
-                  >
-                    ×
-                  </button>
-                  {i === 0 && (
-                    <div className="absolute bottom-1 left-1 bg-black/60 text-[9px] text-white px-1 rounded font-bold">
-                      MAIN
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-            <label className="flex items-center gap-2 text-xs font-semibold text-white cursor-pointer bg-neutral-900 border border-neutral-800 rounded-xl p-3">
+            <SortableImageGrid
+              urls={form.image_urls}
+              onChange={(urls) => set('image_urls', urls)}
+            />
+            {form.image_urls.length > 0 && (
+              <p className="text-[10px] text-neutral-600 -mt-1">Drag to reorder · first image = main</p>
+            )}
+            <label className={[
+              'flex items-center gap-2 text-xs font-semibold cursor-pointer',
+              'bg-vault-card border border-vault-border rounded-xl p-3 transition-colors',
+              imageUploading ? 'opacity-50 pointer-events-none' : 'hover:border-neutral-700',
+            ].join(' ')}>
               {imageUploading ? (
-                <span className="text-neutral-500">Uploading...</span>
+                <span className="flex items-center gap-2 text-neutral-500">
+                  <span className="w-3.5 h-3.5 border border-neutral-600 border-t-white rounded-full animate-spin" />
+                  Uploading…
+                </span>
               ) : (
                 <>
                   <svg className="w-4 h-4 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                   </svg>
-                  Add image
+                  <span className="text-[#F5F5F1]">Add images</span>
+                  <span className="text-neutral-600 font-normal">— select multiple at once</span>
                 </>
               )}
-              <input type="file" accept="image/*" onChange={uploadImage} disabled={imageUploading} className="hidden" />
+              <input type="file" accept="image/*" multiple onChange={uploadImages} disabled={imageUploading} className="hidden" />
             </label>
             <Input label="Video URL (optional)" value={form.video_url ?? ''} onChange={(e) => set('video_url', e.target.value || null)} placeholder="https://..." />
           </Section>

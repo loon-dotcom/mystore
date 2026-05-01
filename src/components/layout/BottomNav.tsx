@@ -60,19 +60,19 @@ export default function BottomNav() {
             end={item.to === '/'}
             className={({ isActive }) =>
               classNames(
-                'flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-colors min-w-[52px]',
-                isActive ? 'text-white' : 'text-neutral-600',
+                'relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-colors min-w-[52px]',
+                isActive ? 'text-[#FF5A1F]' : 'text-neutral-600',
               )
             }
           >
             {({ isActive }) => (
               <>
-                <span className={classNames('transition-transform', isActive ? 'scale-110' : '')}>
+                <span className={classNames('transition-transform duration-200', isActive ? 'scale-110' : '')}>
                   {item.icon}
                 </span>
                 <span className="text-[10px] font-medium">{item.label}</span>
                 {isActive && (
-                  <span className="absolute bottom-1.5 w-1 h-1 rounded-full bg-white" />
+                  <span className="absolute -bottom-0.5 w-1 h-1 rounded-full bg-[#FF5A1F]" />
                 )}
               </>
             )}

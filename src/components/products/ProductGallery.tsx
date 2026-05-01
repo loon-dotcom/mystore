@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { classNames } from '../../utils/formatters';
+import FullscreenGallery from './FullscreenGallery';
 
 interface ProductGalleryProps {
   images: string[];
@@ -13,7 +14,10 @@ export default function ProductGallery({ images, name, statusLabel }: ProductGal
 
   if (!images || images.length === 0) {
     return (
-      <div className="w-full aspect-square bg-neutral-800 flex items-center justify-center text-neutral-700">
+      <div
+        className="w-full bg-[#111111] flex items-center justify-center text-neutral-700 border-y border-[#1A1A1A]"
+        style={{ aspectRatio: '4/5', maxHeight: '65vh' }}
+      >
         <svg className="w-16 h-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1}
             d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
@@ -36,7 +40,8 @@ export default function ProductGallery({ images, name, statusLabel }: ProductGal
   return (
     <>
       <div
-        className="relative w-full aspect-square bg-neutral-800 overflow-hidden cursor-zoom-in"
+        className="relative w-full bg-[#111111] overflow-hidden cursor-zoom-in"
+        style={{ aspectRatio: '4/5', maxHeight: '65vh' }}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         onClick={() => setLightboxOpen(true)}
@@ -44,13 +49,12 @@ export default function ProductGallery({ images, name, statusLabel }: ProductGal
         <img
           src={images[current]}
           alt={`${name} ${current + 1}`}
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover transition-opacity duration-300"
           loading="lazy"
         />
 
-        {/* Live batch status overlay */}
         {statusLabel && (
-          <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-black/65 backdrop-blur-sm border border-neutral-700/40 px-2.5 py-1 rounded-full">
+          <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-black/65 backdrop-blur-sm border border-white/10 px-2.5 py-1 rounded-full">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
             <span className="text-[11px] font-semibold text-neutral-200 whitespace-nowrap">{statusLabel}</span>
           </div>
@@ -60,7 +64,8 @@ export default function ProductGallery({ images, name, statusLabel }: ProductGal
           <>
             <button
               onClick={(e) => { e.stopPropagation(); prev(); }}
-              className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm"
+              className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm active:scale-[0.92]"
+              aria-label="Previous image"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -68,7 +73,8 @@ export default function ProductGallery({ images, name, statusLabel }: ProductGal
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); next(); }}
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm"
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm active:scale-[0.92]"
+              aria-label="Next image"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -77,28 +83,28 @@ export default function ProductGallery({ images, name, statusLabel }: ProductGal
           </>
         )}
 
-        <div className="absolute bottom-2 left-2 bg-black/50 px-2 py-0.5 rounded-full text-[11px] text-neutral-300">
+        <div className="absolute bottom-2 left-2 bg-black/55 backdrop-blur-sm px-2 py-0.5 rounded-full text-[11px] text-neutral-200 font-medium">
           {current + 1} / {images.length}
         </div>
 
-        {/* Tap to zoom affordance */}
-        <div className="absolute bottom-2 right-2 bg-black/40 p-1.5 rounded-full">
-          <svg className="w-3.5 h-3.5 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+        <div className="absolute bottom-2 right-2 bg-black/45 backdrop-blur-sm p-1.5 rounded-full">
+          <svg className="w-3.5 h-3.5 text-neutral-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 3h6v6m0-6L14 10M9 21H3v-6m0 6l7-7" />
           </svg>
         </div>
       </div>
 
-      {/* Thumbnails */}
       {images.length > 1 && (
-        <div className="flex gap-2 px-4 pt-2 overflow-x-auto pb-1">
+        <div className="flex gap-2 px-4 pt-2 overflow-x-auto pb-1 scrollbar-none">
           {images.map((img, i) => (
             <button
               key={i}
               onClick={() => setCurrent(i)}
               className={classNames(
-                'shrink-0 w-14 h-14 rounded-xl overflow-hidden border-2 transition-colors',
-                i === current ? 'border-white' : 'border-transparent opacity-50',
+                'shrink-0 w-14 h-14 rounded-xl overflow-hidden border-2 transition-all duration-200',
+                i === current
+                  ? 'border-[#C5A059] opacity-100'
+                  : 'border-transparent opacity-50 hover:opacity-80',
               )}
             >
               <img src={img} alt="" className="w-full h-full object-cover" />
@@ -107,27 +113,14 @@ export default function ProductGallery({ images, name, statusLabel }: ProductGal
         </div>
       )}
 
-      {/* Lightbox */}
       {lightboxOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center"
-          onClick={() => setLightboxOpen(false)}
-        >
-          <button
-            onClick={() => setLightboxOpen(false)}
-            className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-full bg-neutral-800 text-white"
-          >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-          <img
-            src={images[current]}
-            alt={name}
-            className="max-w-full max-h-full object-contain"
-            onClick={(e) => e.stopPropagation()}
-          />
-        </div>
+        <FullscreenGallery
+          images={images}
+          name={name}
+          initialIndex={current}
+          onClose={() => setLightboxOpen(false)}
+          onIndexChange={setCurrent}
+        />
       )}
     </>
   );

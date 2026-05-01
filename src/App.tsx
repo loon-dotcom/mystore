@@ -1,9 +1,12 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { getStartParam } from './lib/telegram';
 import { Toaster } from './components/ui/Toast';
-import BottomNav from './components/layout/BottomNav';
+import BottomTabs from './components/app/BottomTabs';
+import FloatingTelegramButton from './components/FloatingTelegramButton';
+import SplashScreen from './components/SplashScreen';
+import AdminFAB from './components/admin/AdminFAB';
 import AdminGuard from './pages/admin/AdminGuard';
 
 // Customer pages
@@ -54,8 +57,11 @@ function DeepLinkHandler() {
 }
 
 export default function App() {
+  const [splashDone, setSplashDone] = useState(false);
+
   return (
     <QueryClientProvider client={queryClient}>
+      {!splashDone && <SplashScreen onDone={() => setSplashDone(true)} />}
       <BrowserRouter>
         <DeepLinkHandler />
         <div className="flex flex-col min-h-screen bg-vault-bg text-white overflow-x-hidden">
@@ -84,7 +90,9 @@ export default function App() {
             {/* Fallback */}
             <Route path="*" element={<Home />} />
           </Routes>
-          <BottomNav />
+          <BottomTabs />
+          <FloatingTelegramButton />
+          <AdminFAB />
         </div>
         <Toaster />
       </BrowserRouter>

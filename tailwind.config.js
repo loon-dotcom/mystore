@@ -5,11 +5,17 @@ export default {
     extend: {
       colors: {
         vault: {
-          bg: '#0a0a0a',
-          card: '#111111',
+          bg:      '#0B0B0B',
+          card:    '#111111',
           surface: '#161616',
-          border: '#1e1e1e',
-          muted: '#2a2a2a',
+          border:  '#1A1A1A',
+          muted:   '#242424',
+          text:    '#F5F5F1',
+        },
+        accent: {
+          DEFAULT: '#C5A059',
+          soft:    '#C5A05914',
+          hover:   '#D2AE6A',
         },
       },
       fontFamily: {
